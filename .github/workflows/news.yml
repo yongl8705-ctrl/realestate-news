@@ -1,0 +1,21 @@
+name: 부동산 뉴스 모으기
+on:
+  schedule:
+    - cron: "47 22 * * *" # 한국 시각 아침 7시 47분. 8시까지 올라오게 조금 일찍 시작
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node news.mjs
+      - run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add docs/live.json
+          git diff --cached --quiet || (git commit -m "뉴스 갱신" && git push)
